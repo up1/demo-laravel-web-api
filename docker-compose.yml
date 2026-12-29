@@ -9,3 +9,58 @@ services:
     command: create-project --prefer-dist laravel/laravel /app
     volumes:
       - ./api:/app
+
+  web_php:
+    build: ./web
+    volumes:
+      - ./web:/app
+    environment:
+      SERVICE_NAME: web
+      SERVICE_TAGS: dev
+
+  web:
+    image: nginx:alpine
+    depends_on:
+      - web_php
+    container_name: nginx-webserver
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    volumes:
+      - ./web:/var/www
+      - ./nginx/default_web.conf:/etc/nginx/conf.d/default.conf
+  
+  api_php:
+    build: ./api
+    volumes:
+      - ./api:/app
+    environment:
+      SERVICE_NAME: api
+      SERVICE_TAGS: dev
+    depends_on:
+      db:
+        condition: service_healthy
+  api:
+    image: nginx:alpine
+    depends_on:
+      - api_php
+    container_name: nginx-apiserver
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+    volumes:
+      - ./api:/var/www
+      - ./nginx/default_api.conf:/etc/nginx/conf.d/default.conf
+  db:
+    image: mysql:latest
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: demo
+      MYSQL_USER: user
+      MYSQL_PASSWORD: password
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
