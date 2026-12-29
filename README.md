@@ -6,7 +6,7 @@ web -> api -> mysql
 ```
 
 
-## 1. Initial laravel project
+## 1. Initial Laravel project
 ```
 $docker-compose up init_web
 $docker-compose up init_api
