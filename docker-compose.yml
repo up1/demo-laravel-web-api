@@ -1,0 +1,11 @@
+services:
+  init_web:
+    image: composer:latest
+    command: create-project --prefer-dist laravel/laravel /app
+    volumes:
+      - ./web:/app
+  init_api:
+    image: composer:latest
+    command: create-project --prefer-dist laravel/laravel /app
+    volumes:
+      - ./api:/app
