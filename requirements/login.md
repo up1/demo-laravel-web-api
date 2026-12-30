@@ -11,6 +11,8 @@
 4. Call the API to validate the credentials (POST /api/login)
    -  Check username and password against the database
    -  Password must encrypt with bcrypt before checking against the database
+   - Store login activity into database
+      - Record user ID, login status[success|failure], login timestamp, and Client's IP address
    -  If credentials are valid, return success response
       - JWT token in response body (e.g., {"token": "<jwt_token>"})
       - token expiration time in response body (e.g., {"expires_in": 3600})
@@ -63,3 +65,10 @@
 - last_name: string
 - created_at: timestamp (default current timestamp)
 - updated_at: timestamp (default current timestamp on update)
+
+### Login activity table
+- id: integer (primary key, auto-increment)
+- user_id: integer (foreign key to users table)
+- status: enum('success', 'failure')
+- ip_address: string (client's IP address)
+- created_at: timestamp (default current timestamp)
